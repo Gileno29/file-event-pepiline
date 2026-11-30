@@ -3,7 +3,9 @@ import os
 
 from google.cloud import pubsub_v1
 from google.api_core.exceptions import AlreadyExists
+from dotenv import load_dotenv
 
+load_dotenv()
 
 PROJECT_ID = os.getenv("GCP_PROJECT_ID", "local-project")
 TOPIC_NAME = os.getenv("PUBSUB_TOPIC", "file-uploaded")

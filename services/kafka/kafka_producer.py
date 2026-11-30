@@ -24,10 +24,6 @@ class KafkaProducer:
         self.producer = Producer({
             "bootstrap.servers": (
                 bootstrap_servers
-                or os.getenv(
-                    "KAFKA_BOOTSTRAP_SERVERS",
-                    "localhost:19092"
-                )
             ),
             "client.id": client_id,
             "acks": "all",

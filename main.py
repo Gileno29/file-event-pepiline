@@ -6,7 +6,6 @@ import sys
 
 from dotenv import load_dotenv
 
-from services.kafka.kafka_consumer import run as run_kafka
 from google.cloud import storage
 from services.pubsub.pubsub_consumer import PubsubConsumer
 from google.auth.credentials import AnonymousCredentials
@@ -52,7 +51,6 @@ def main():
     logger.info("Starting File Event Pipeline")
 
     services = [
-        ("Kafka Consumer", run_kafka),
         ("Pub/Sub Consumer", run_pubsub)
     ]
 

@@ -4,7 +4,7 @@ import json
 import logging
 
 from google.cloud import pubsub_v1
-
+from shared.constants import *
 
 logging.basicConfig(
     level=logging.INFO,
@@ -96,7 +96,7 @@ class PubsubConsumer():
             object_name
         )
 
-        content, blob = download_file(
+        content, blob = self.download_file(
             bucket_name,
             object_name,
             event.get("generation")
