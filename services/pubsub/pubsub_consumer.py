@@ -18,10 +18,12 @@ class PubsubConsumer():
             self,
             kafka_producer=None,
             storage_client=None,
+            topic=None
         ):
 
         self.producer= kafka_producer
         self.storage_client=storage_client
+        self.topic=topic
 
     def download_file(self, bucket_name, object_name, generation=None):
         """
@@ -34,7 +36,7 @@ class PubsubConsumer():
             object_name
         )
 
-        bucket = storage_client.bucket(bucket_name)
+        bucket = self.storage_client.bucket(bucket_name)
 
         blob = bucket.blob(
             object_name,
@@ -73,7 +75,9 @@ class PubsubConsumer():
             ("content_type", blob.content_type or "application/octet-stream"),
         ]
 
-        return self.producer.publish(topic=KAFKA_TOPIC, key=event_id.encode("utf-8"), value=content, headers=headers)
+        return self.producer.publish(topic=self.topic,
+                                    key=event_id.encode("utf-8"),
+                                    value=content, headers=headers)
 
 
     def process_message(self, message):
