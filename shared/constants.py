@@ -19,7 +19,6 @@ KAFKA_BOOTSTRAP_SERVERS = os.getenv(
     "KAFKA_BOOTSTRAP_SERVERS",
     "localhost:19092"
 )
-print("Essa são minhas variaveis:", KAFKA_BOOTSTRAP_SERVERS )
 
 GCS_ENDPOINT = os.getenv(
     "STORAGE_EMULATOR_HOST",
