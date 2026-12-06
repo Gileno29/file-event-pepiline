@@ -3,16 +3,11 @@ import os
 
 from google.cloud import pubsub_v1
 from google.api_core.exceptions import AlreadyExists
-from dotenv import load_dotenv
+from shared.constants import *
 
-load_dotenv()
-
-PROJECT_ID = os.getenv("GCP_PROJECT_ID", "local-project")
-TOPIC_NAME = os.getenv("PUBSUB_TOPIC", "file-uploaded")
-SUBSCRIPTION_NAME = os.getenv(
-    "PUBSUB_SUBSCRIPTION",
-    "file-uploaded-sub"
-)
+PROJECT_ID = PROJECT_ID 
+TOPIC_NAME = PUBSUB_TOPIC 
+SUBSCRIPTION_NAME = PUBSUB_SUBSCRIPTION 
 
 
 publisher = pubsub_v1.PublisherClient()

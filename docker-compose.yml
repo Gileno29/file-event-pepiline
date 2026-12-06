@@ -11,6 +11,8 @@ services:
     volumes:
       - ./data/gcs:/storage
     restart: unless-stopped
+    networks:
+      - services
 
   # Google Cloud Pub/Sub Emulator
   pubsub-emulator:
@@ -29,7 +31,30 @@ services:
       - "127.0.0.1:8085:8085"
     volumes:
       - ./data/pubsub:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
+
+    networks:
+      - services
+  
+  pubsub-init:
+    image: curlimages/curl:latest
+    depends_on:
+      pubsub-emulator:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        curl -X PUT http://pubsub-emulator:8085/v1/projects/file-event-project/topics/file-uploaded
+        curl -X PUT http://pubsub-emulator:8085/v1/projects/file-event-project/subscriptions/file-uploaded-sub \
+          -H "Content-Type: application/json" \
+          -d '{"topic": "projects/file-event-project/topics/file-uploaded"}'
+    networks:
+      - services
 
   # Kafka-compatible broker
   kafka:
@@ -53,3 +78,34 @@ services:
       KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
     volumes:
       - ./data/kafka:/tmp/kraft-combined-logs
+    networks:
+      - services
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+    depends_on:
+      - kafka
+    networks:
+      - services
+  event-service:
+      image: evert-service
+      build:
+        context: ./
+        dockerfile: ./Dockerfile
+      container_name: event-service
+      env_file:
+      - .env
+      depends_on:
+        - kafka
+      networks:
+        - services
+  
+networks:
+  services:
+    driver: bridge
